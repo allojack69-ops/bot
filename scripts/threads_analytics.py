@@ -80,11 +80,15 @@ def paged_get(path: str, **params: Any) -> list[dict[str, Any]]:
 
 
 def scrub_secrets(value: Any) -> Any:
-    """Recursively redact credential fields and tokens embedded in URLs."""
+    """Remove API pagination URLs and redact credential fields recursively."""
     if isinstance(value, dict):
         cleaned = {}
         for key, item in value.items():
-            if str(key).lower() in {"access_token", "appsecret_proof"}:
+            key_lower = str(key).lower()
+            # Pagination URLs are not needed for analysis and may embed tokens.
+            if key_lower == "paging":
+                continue
+            if key_lower in {"access_token", "appsecret_proof"}:
                 cleaned[key] = "[REDACTED]"
             else:
                 cleaned[key] = scrub_secrets(item)
@@ -92,8 +96,8 @@ def scrub_secrets(value: Any) -> Any:
     if isinstance(value, list):
         return [scrub_secrets(item) for item in value]
     if isinstance(value, str):
-        value = re.sub(r"([?&]access_token=)[^&\s\"']+", r"\1[REDACTED]", value)
-        value = re.sub(r"([?&]appsecret_proof=)[^&\s\"']+", r"\1[REDACTED]", value)
+        value = re.sub(r"(?i)([?&]access_token=)[^&\s\"']+", r"\1[REDACTED]", value)
+        value = re.sub(r"(?i)([?&]appsecret_proof=)[^&\s\"']+", r"\1[REDACTED]", value)
         return value
     return value
 
