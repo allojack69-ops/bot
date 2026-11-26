@@ -42,7 +42,7 @@ def api_get(path: str, **params: Any) -> dict[str, Any]:
             url, params={**params, "access_token": TOKEN}, timeout=TIMEOUT
         )
     except requests.RequestException as exc:
-        raise APIError(f"Network error ({type(exc).__name__}): {exc}") from exc
+        raise APIError(f"Network error ({type(exc).__name__}); request details redacted.") from exc
     try:
         body = response.json()
     except ValueError:
