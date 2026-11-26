@@ -5,7 +5,7 @@ Required environment:
   THREADS_ACCESS_TOKEN: Meta/Threads API token
   THREADS_TARGETS: comma-separated usernames, without @ (or with @)
 Optional:
-  THREADS_API_BASE: defaults to https://graph.threads.net
+  THREADS_API_BASE: defaults to https://graph.threads.com
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Any
 
 import requests
 
-API_BASE = os.getenv("THREADS_API_BASE", "https://graph.threads.net").rstrip("/")
+API_BASE = os.getenv("THREADS_API_BASE", "https://graph.threads.com").rstrip("/")
 API_VERSION = os.getenv("THREADS_API_VERSION", "v1.0")
 TOKEN = os.getenv("THREADS_ACCESS_TOKEN", "").strip()
 TARGETS = [
