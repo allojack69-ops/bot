@@ -86,7 +86,7 @@ def scrub_secrets(value: Any) -> Any:
     if isinstance(value, list):
         return [scrub_secrets(item) for item in value]
     if isinstance(value, str):
-        return re.sub(r"([?&]access_token=)[^&\\s\"']+", r"\\1[REDACTED]", value)
+        return re.sub(r"([?&]access_token=)[^&\s\"']+", r"\1[REDACTED]", value)
     return value
 
 
