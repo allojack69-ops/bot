@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -78,8 +79,20 @@ def paged_get(path: str, **params: Any) -> list[dict[str, Any]]:
     return rows
 
 
+def scrub_secrets(value: Any) -> Any:
+    """Redact credentials embedded in API pagination URLs before persisting."""
+    if isinstance(value, dict):
+        return {key: scrub_secrets(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [scrub_secrets(item) for item in value]
+    if isinstance(value, str):
+        return re.sub(r"([?&]access_token=)[^&\\s\"']+", r"\\1[REDACTED]", value)
+    return value
+
+
 def write_json(path: Path, value: Any) -> None:
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_value = scrub_secrets(value)
+    path.write_text(json.dumps(safe_value, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def metric_value(item: dict[str, Any]) -> Any:
